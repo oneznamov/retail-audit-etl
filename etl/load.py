@@ -33,8 +33,9 @@ def load_rows(conn, period, file_name, control_value, rows):
             "VALUES (%s,%s,%s,%s,%s,%s,%s)",
             [(load_id, n, r["period"], r["outlet_code"], r["sku_code"], r["units"], r["value"])
              for n, r in enumerate(rows, 2)])  # row 1 is the header
-        cur.execute("EXEC etl.publish_load @load_id=%s", (load_id,))
+        try:
+            cur.execute("EXEC etl.publish_load @load_id=%s", (load_id,))
+        finally:
+            cur.execute("DELETE stg.sales WHERE load_id=%s", (load_id,))
         cur.execute("SELECT status FROM etl.load_log WHERE load_id=%s", (load_id,))
-        status = cur.fetchone()[0]
-        cur.execute("DELETE stg.sales WHERE load_id=%s", (load_id,))
-        return load_id, status
+        return load_id, cur.fetchone()[0]

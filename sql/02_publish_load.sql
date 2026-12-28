@@ -13,49 +13,57 @@ BEGIN
     FROM etl.load_log WHERE load_id = @load_id AND status = 'started';
     IF @period IS NULL THROW 50001, 'Load not found or already finished', 1;
 
-    INSERT etl.load_issue (load_id, row_no, rule_name, detail)
-    SELECT s.load_id, s.row_no, v.rule_name, v.detail
-    FROM stg.sales s
-    LEFT JOIN ref.outlet o ON o.outlet_code = s.outlet_code
-    LEFT JOIN ref.sku k ON k.sku_code = s.sku_code
-    CROSS APPLY (VALUES
-        ('unknown_outlet', s.outlet_code, IIF(o.outlet_id IS NULL, 1, 0)),
-        ('unknown_sku',    s.sku_code,    IIF(k.sku_id IS NULL, 1, 0)),
-        ('wrong_period',   s.period,
-            IIF(TRY_CONVERT(date, s.period, 23) = @period, 0, 1)),
-        ('bad_units',      s.units,
-            IIF(TRY_CONVERT(decimal(18,3), NULLIF(s.units, '')) >= 0, 0, 1)),
-        ('bad_value',      s.value,
-            IIF(TRY_CONVERT(decimal(18,2), NULLIF(s.value, '')) >= 0, 0, 1))
-    ) v(rule_name, detail, failed)
-    WHERE s.load_id = @load_id AND v.failed = 1;
+    BEGIN TRY
+        BEGIN TRANSACTION;
 
-    INSERT etl.load_issue (load_id, row_no, rule_name, detail)
-    SELECT load_id, row_no, 'duplicate', CONCAT(outlet_code, ' / ', sku_code)
-    FROM (
-        SELECT *, ROW_NUMBER() OVER (
-            PARTITION BY outlet_code, sku_code ORDER BY row_no) AS n
-        FROM stg.sales WHERE load_id = @load_id
-    ) d
-    WHERE n > 1;
+        -- Two files for the same month must be published one after the other.
+        DECLARE @resource nvarchar(255) = CONCAT('publish_load:', @period), @lock int;
+        EXEC @lock = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockTimeout = 60000;
+        IF @lock < 0 THROW 50002, 'Another load of this period is still running', 1;
 
-    SELECT @loaded = ISNULL(SUM(TRY_CONVERT(decimal(18,2), NULLIF(value, ''))), 0)
-    FROM stg.sales WHERE load_id = @load_id;
+        INSERT etl.load_issue (load_id, row_no, rule_name, detail)
+        SELECT s.load_id, s.row_no, v.rule_name, v.detail
+        FROM stg.sales s
+        LEFT JOIN ref.outlet o ON o.outlet_code = s.outlet_code
+        LEFT JOIN ref.sku k ON k.sku_code = s.sku_code
+        CROSS APPLY (VALUES
+            ('unknown_outlet', s.outlet_code, IIF(o.outlet_id IS NULL, 1, 0)),
+            ('unknown_sku',    s.sku_code,    IIF(k.sku_id IS NULL, 1, 0)),
+            ('wrong_period',   s.period,
+                IIF(TRY_CONVERT(date, s.period, 23) = @period, 0, 1)),
+            ('bad_units',      s.units,
+                IIF(TRY_CONVERT(decimal(18,3), NULLIF(s.units, '')) >= 0, 0, 1)),
+            ('bad_value',      s.value,
+                IIF(TRY_CONVERT(decimal(18,2), NULLIF(s.value, '')) >= 0, 0, 1))
+        ) v(rule_name, detail, failed)
+        WHERE s.load_id = @load_id AND v.failed = 1;
 
-    IF ABS(@loaded - @control) > ABS(@control) * @tolerance_pct / 100
-        INSERT etl.load_issue (load_id, rule_name, detail)
-        VALUES (@load_id, 'control_total',
-                CONCAT('file ', @loaded, ', expected ', @control));
+        INSERT etl.load_issue (load_id, row_no, rule_name, detail)
+        SELECT load_id, row_no, 'duplicate', CONCAT(outlet_code, ' / ', sku_code)
+        FROM (
+            SELECT *, ROW_NUMBER() OVER (
+                PARTITION BY outlet_code, sku_code ORDER BY row_no) AS n
+            FROM stg.sales WHERE load_id = @load_id
+        ) d
+        WHERE n > 1;
 
-    IF EXISTS (SELECT 1 FROM etl.load_issue WHERE load_id = @load_id)
-    BEGIN
-        UPDATE etl.load_log
-        SET status = 'rejected', loaded_value = @loaded, finished_at = SYSUTCDATETIME()
-        WHERE load_id = @load_id;
-        RETURN;
-    END;
+        SELECT @loaded = ISNULL(SUM(TRY_CONVERT(decimal(18,2), NULLIF(value, ''))), 0)
+        FROM stg.sales WHERE load_id = @load_id;
 
-    BEGIN TRANSACTION;
+        IF ABS(@loaded - @control) > ABS(@control) * @tolerance_pct / 100
+            INSERT etl.load_issue (load_id, rule_name, detail)
+            VALUES (@load_id, 'control_total',
+                    CONCAT('file ', @loaded, ', expected ', @control));
+
+        IF EXISTS (SELECT 1 FROM etl.load_issue WHERE load_id = @load_id)
+        BEGIN
+            UPDATE etl.load_log
+            SET status = 'rejected', loaded_value = @loaded, finished_at = SYSUTCDATETIME()
+            WHERE load_id = @load_id;
+            COMMIT;
+            RETURN;
+        END;
+
         DELETE mart.sales WHERE period = @period;
 
         INSERT mart.sales (period, outlet_id, sku_id, units, value, load_id)
@@ -69,7 +77,15 @@ BEGIN
         UPDATE etl.load_log
         SET status = 'published', loaded_value = @loaded, finished_at = SYSUTCDATETIME()
         WHERE load_id = @load_id;
-    COMMIT;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK;
+        UPDATE etl.load_log
+        SET status = 'failed', message = ERROR_MESSAGE(), finished_at = SYSUTCDATETIME()
+        WHERE load_id = @load_id;
+        THROW;
+    END CATCH;
 END;
 GO
 CREATE OR ALTER VIEW mart.v_brand_sales AS

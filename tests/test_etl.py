@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+
 import pytest
 
 from etl.db import connect, create_database, run_scripts
@@ -63,3 +66,32 @@ def test_duplicate_is_rejected(conn):
 def test_control_total(conn):
     assert load_rows(conn, P, "ok.csv", 100.05, [row()])[1] == "published"
     assert load_rows(conn, P, "off.csv", 101, [row()])[1] == "rejected"
+
+
+def test_unexpected_error_is_logged_and_rolled_back(conn):
+    load_rows(conn, P, "good.csv", 100, [row()])
+    with conn.cursor() as cur:
+        cur.execute("CREATE TRIGGER mart.tr_fail ON mart.sales AFTER INSERT AS THROW 50099, 'disk is full', 1")
+    try:
+        with pytest.raises(Exception, match="disk is full"):
+            load_rows(conn, P, "next.csv", 300, [row(value="300.00")])
+    finally:
+        with conn.cursor() as cur:
+            cur.execute("DROP TRIGGER mart.tr_fail")
+    assert mart_total(conn) == 100
+    assert fetch(conn, "SELECT TOP 1 status, message FROM etl.load_log ORDER BY load_id DESC") == [
+        ("failed", "disk is full")]
+    assert fetch(conn, "SELECT COUNT(*) FROM stg.sales") == [(0,)]
+
+
+def test_same_period_waits_for_the_running_load(conn):
+    with connect() as other, other.cursor() as cur:
+        cur.execute("BEGIN TRANSACTION; EXEC sp_getapplock @Resource='publish_load:2025-06-01', "
+                    "@LockMode='Exclusive'")
+        with ThreadPoolExecutor() as pool, connect() as second:
+            job = pool.submit(load_rows, second, P, "second.csv", 70, [row(value="70.00")])
+            with pytest.raises(FutureTimeout):
+                job.result(timeout=2)
+            cur.execute("COMMIT")
+            assert job.result(timeout=30)[1] == "published"
+    assert mart_total(conn) == 70

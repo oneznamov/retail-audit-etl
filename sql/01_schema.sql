@@ -20,11 +20,13 @@ CREATE TABLE ref.outlet (
 IF OBJECT_ID('etl.load_log') IS NULL
 CREATE TABLE etl.load_log (
     load_id       int IDENTITY PRIMARY KEY,
-    period        date NOT NULL,
+    period        date NOT NULL CHECK (DAY(period) = 1),
     file_name     nvarchar(260) NOT NULL,
     control_value decimal(18,2) NOT NULL,
     loaded_value  decimal(18,2) NULL,
-    status        varchar(10) NOT NULL DEFAULT 'started',
+    status        varchar(10) NOT NULL DEFAULT 'started'
+                  CHECK (status IN ('started', 'published', 'rejected', 'failed')),
+    message       nvarchar(2000) NULL,
     started_at    datetime2(0) NOT NULL DEFAULT SYSUTCDATETIME(),
     finished_at   datetime2(0) NULL
 );
@@ -33,7 +35,8 @@ CREATE TABLE etl.load_issue (
     load_id int NOT NULL REFERENCES etl.load_log(load_id),
     row_no  int NULL,
     rule_name varchar(30) NOT NULL,
-    detail  nvarchar(200) NULL
+    detail  nvarchar(200) NULL,
+    INDEX ix_load CLUSTERED (load_id, row_no)
 );
 -- Staging keeps raw text: a bad number must become an issue, not a failed insert.
 IF OBJECT_ID('stg.sales') IS NULL
@@ -55,6 +58,7 @@ CREATE TABLE mart.sales (
     units     decimal(18,3) NOT NULL,
     value     decimal(18,2) NOT NULL,
     load_id   int NOT NULL REFERENCES etl.load_log(load_id),
-    PRIMARY KEY (period, outlet_id, sku_id)
+    PRIMARY KEY (period, outlet_id, sku_id),
+    INDEX ix_sku (sku_id, period) INCLUDE (units, value)
 );
 GO
