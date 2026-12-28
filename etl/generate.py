@@ -6,13 +6,13 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent.parent / "data"
 SKUS = [(f"SKU{i:03}", brand, category) for i, (brand, category) in enumerate(
     [(b, c) for c, brands in {
-        "Снеки": ["Хрумко", "Солонка", "Зернята"],
-        "Соки": ["Садок", "Ранок"],
-        "Печиво": ["Крихта", "Вівсянка"],
+        "Snacks": ["Crunchy", "Saltbox", "Seedly"],
+        "Juice": ["Orchard", "Morning"],
+        "Cookies": ["Crumb", "Oatie"],
     }.items() for b in brands for _ in range(3)], 1)]
 OUTLETS = [(f"OUT{i:03}", channel, region) for i, (channel, region) in enumerate(
-    [(c, r) for c in ("Супермаркет", "Магазин біля дому", "АЗС")
-     for r in ("Північ", "Південь", "Захід", "Схід")], 1)]
+    [(c, r) for c in ("Supermarket", "Convenience store", "Petrol station")
+     for r in ("North", "South", "West", "East")], 1)]
 PERIODS = ["2026-01-01", "2026-02-01", "2026-03-01"]
 
 

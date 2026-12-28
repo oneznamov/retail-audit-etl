@@ -1,8 +1,8 @@
-# Роздрібний аудит: завантаження в SQL Server
+# Retail audit: loading into SQL Server
 
-Сектор: B2C, товари щоденного попиту. Усі дані синтетичні, бренди вигадані.
+Sector: B2C, consumer goods. All data is synthetic and the brands are fictional.
 
-Агентство щомісяця надсилає CSV з продажами магазинів і контрольну суму. Проєкт завантажує файл у staging, перевіряє його й замінює відповідний місяць у фінальній таблиці. Якщо є хоча б одна помилка, файл відхиляється повністю, а опубліковані дані не змінюються.
+Every month an agency sends a CSV with store sales and a control total. The project loads the file into staging, checks it and replaces that month in the final table. A single error rejects the whole file and leaves the published data unchanged.
 
 ```
 CSV → stg.sales → etl.publish_load → mart.sales → mart.v_brand_sales → Excel / Power BI
@@ -10,43 +10,43 @@ CSV → stg.sales → etl.publish_load → mart.sales → mart.v_brand_sales →
               etl.load_log, etl.load_issue
 ```
 
-## Перевірки
+## Checks
 
-| Правило | Що ловить |
+| Rule | What it catches |
 |---|---|
-| `unknown_outlet`, `unknown_sku` | коду немає в довіднику |
-| `wrong_period` | рядок за інший місяць |
-| `bad_units`, `bad_value` | порожнє, нечислове або від'ємне значення |
-| `duplicate` | та сама пара «магазин + товар» двічі |
-| `control_total` | сума файлу відрізняється від контрольної більш ніж на 0,1% |
+| `unknown_outlet`, `unknown_sku` | the code is not in the reference table |
+| `wrong_period` | the row belongs to another month |
+| `bad_units`, `bad_value` | empty, non-numeric or negative value |
+| `duplicate` | the same outlet and item twice |
+| `control_total` | the file total differs from the control total by more than 0.1% |
 
-Номер рядка в `etl.load_issue` збігається з номером рядка у файлі.
+The row number in `etl.load_issue` matches the line number in the file.
 
-## Чому зроблено саме так
+## Design decisions
 
-- **Staging зберігає текст.** Неправильне число стає записом у журналі з номером рядка, а не аварійною зупинкою всього завантаження.
-- **Файл приймається повністю або відхиляється.** Частково завантажений місяць виглядає у звіті як падіння продажів, і це важко помітити.
-- **Місяць замінюється, а не доповнюється.** Агентства надсилають виправлені файли, тому повторний запуск безпечний.
-- **Блокування на рівні місяця.** Два файли за той самий період чекають один одного, різні періоди вантажаться паралельно.
-- **`rejected` і `failed` – різні статуси.** Перший означає проблему в даних (питання до агентства), другий – технічний збій (питання до підтримки).
+- **Staging stores text.** A bad number becomes a logged issue with its line number instead of crashing the load.
+- **A file is accepted or rejected as a whole.** A partly loaded month looks like a drop in sales, which is hard to notice.
+- **A month is replaced, not appended to.** Agencies send corrected files, so reloading is safe.
+- **Loads are locked per month.** Two files for the same period wait for each other; different periods load in parallel.
+- **`rejected` and `failed` are separate statuses.** The first is a data problem for the agency, the second a technical failure for support.
 
-Обмеження: рядки додаються через `INSERT`, цього досить для файлів на тисячі рядків. Для мільйонів варто перейти на `BULK INSERT`.
+Limitation: rows are added with `INSERT`, which is enough for files with thousands of rows. For millions, switch to `BULK INSERT`.
 
-## Запуск
+## Running it
 
-Потрібні Python 3.9+ і SQL Server 2016 SP1 або новіший.
+Requires Python 3.9+ and SQL Server 2016 SP1 or later.
 
 ```bash
 pip install -r requirements.txt
-export MSSQL_PASSWORD='...'   # також MSSQL_HOST, MSSQL_PORT, MSSQL_USER, MSSQL_DB
+export MSSQL_PASSWORD='...'   # also MSSQL_HOST, MSSQL_PORT, MSSQL_USER, MSSQL_DB
 python -m etl.run
 python -m pytest
 ```
 
-Тести створюють дані за червень 2025 року, тому запускайте їх на окремій базі. У GitHub Actions вони працюють на SQL Server 2022.
+The tests write data for June 2025, so run them on a separate database. GitHub Actions runs them on SQL Server 2022.
 
-## Структура
+## Layout
 
-- `sql/` – таблиці, процедура публікації, view для звітів
-- `etl/` – завантаження файлів і генератор даних
-- `data/` – приклади файлів, довідники, контрольні суми
+- `sql/` – tables, the publishing procedure, the reporting view
+- `etl/` – file loading and the data generator
+- `data/` – sample files, reference data, control totals

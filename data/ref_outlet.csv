@@ -1,13 +1,13 @@
 outlet_code,channel,region
-OUT001,Супермаркет,Північ
-OUT002,Супермаркет,Південь
-OUT003,Супермаркет,Захід
-OUT004,Супермаркет,Схід
-OUT005,Магазин біля дому,Північ
-OUT006,Магазин біля дому,Південь
-OUT007,Магазин біля дому,Захід
-OUT008,Магазин біля дому,Схід
-OUT009,АЗС,Північ
-OUT010,АЗС,Південь
-OUT011,АЗС,Захід
-OUT012,АЗС,Схід
+OUT001,Supermarket,North
+OUT002,Supermarket,South
+OUT003,Supermarket,West
+OUT004,Supermarket,East
+OUT005,Convenience store,North
+OUT006,Convenience store,South
+OUT007,Convenience store,West
+OUT008,Convenience store,East
+OUT009,Petrol station,North
+OUT010,Petrol station,South
+OUT011,Petrol station,West
+OUT012,Petrol station,East
