@@ -4,13 +4,13 @@ from concurrent.futures import TimeoutError as FutureTimeout
 import pytest
 
 from etl.db import connect, create_database, run_scripts
-from etl.generate import DATA
-from etl.load import load_reference, load_rows
+from etl.load import load_reference, load_rows, read_csv
+from etl.prepare import DATA
 
-P = "2025-06-01"
+P = "2020-06-01"  # outside the real data
 
 
-def row(outlet="OUT001", sku="SKU001", units="10", value="100.00", period=P):
+def row(outlet="01-460", sku="41595", units="10", value="100.00", period=P):
     return dict(period=period, outlet_code=outlet, sku_code=sku, units=units, value=value)
 
 
@@ -42,7 +42,7 @@ def test_reload_replaces_period(conn):
 @pytest.mark.parametrize("bad, rule", [
     (row(outlet="NOPE"), "unknown_outlet"),
     (row(sku="NOPE"), "unknown_sku"),
-    (row(period="2025-07-01"), "wrong_period"),
+    (row(period="2020-07-01"), "wrong_period"),
     (row(units="ten"), "bad_units"),
     (row(units=""), "bad_units"),
     (row(value="-100"), "bad_value"),
@@ -86,7 +86,7 @@ def test_unexpected_error_is_logged_and_rolled_back(conn):
 
 def test_same_period_waits_for_the_running_load(conn):
     with connect() as other, other.cursor() as cur:
-        cur.execute("BEGIN TRANSACTION; EXEC sp_getapplock @Resource='publish_load:2025-06-01', "
+        cur.execute("BEGIN TRANSACTION; EXEC sp_getapplock @Resource='publish_load:2020-06-01', "
                     "@LockMode='Exclusive'")
         with ThreadPoolExecutor() as pool, connect() as second:
             job = pool.submit(load_rows, second, P, "second.csv", 70, [row(value="70.00")])
@@ -95,3 +95,15 @@ def test_same_period_waits_for_the_running_load(conn):
             cur.execute("COMMIT")
             assert job.result(timeout=30)[1] == "published"
     assert mart_total(conn) == 70
+
+
+def test_copy_of_another_month_is_rejected(conn):
+    rows = [row(sku=s["sku_code"], value=f"{n}.00") for n, s in enumerate(read_csv(DATA / "ref_sku.csv")[:60], 1)]
+    assert load_rows(conn, P, "june.csv", 1830, rows)[1] == "published"
+    july = [{**r, "period": "2020-07-01"} for r in rows]
+    load_id, status = load_rows(conn, "2020-07-01", "july.csv", 1830, july)
+    assert status == "rejected"
+    assert fetch(conn, "SELECT rule_name, detail FROM etl.load_issue WHERE load_id=%s", load_id) == [
+        ("copy_of_period", P)]
+    july[0]["value"] = "1.01"  # one different figure is enough to accept it
+    assert load_rows(conn, "2020-07-01", "july.csv", 1830, july)[1] == "published"

@@ -1,22 +1,135 @@
-sku_code,brand,category
-SKU001,Crunchy,Snacks
-SKU002,Crunchy,Snacks
-SKU003,Crunchy,Snacks
-SKU004,Saltbox,Snacks
-SKU005,Saltbox,Snacks
-SKU006,Saltbox,Snacks
-SKU007,Seedly,Snacks
-SKU008,Seedly,Snacks
-SKU009,Seedly,Snacks
-SKU010,Orchard,Juice
-SKU011,Orchard,Juice
-SKU012,Orchard,Juice
-SKU013,Morning,Juice
-SKU014,Morning,Juice
-SKU015,Morning,Juice
-SKU016,Crumb,Cookies
-SKU017,Crumb,Cookies
-SKU018,Crumb,Cookies
-SKU019,Oatie,Cookies
-SKU020,Oatie,Cookies
-SKU021,Oatie,Cookies
+sku_code,description,category,subcategory
+104585,cukier biały 1kg,SUGAR,white sugar
+10723,ryż pełnoziarnisty 4x100g kupiec,RICE,white rice
+113002,ryż parboiled 1kg cenos,RICE,parboiled rice
+128412,"mleko uht junior 3,8% 1l laciate",FULL-FAT MILK,full-fat UHT milk
+129899,ryż biały długoziarnisty halina,RICE,long-grain rice
+129900,ryż parboiled 4x100g halina,RICE,parboiled rice
+130363,ryż biały 10x100g halina,RICE,white rice
+138002,ryz biały 500g cenos,RICE,white rice
+153692,mleko uht 0% 1l laciate,LOW-FAT MILK,low-fat UHT milk
+153710,"mleko uht 2% 0,5l laciate",LOW-FAT MILK,low-fat UHT milk
+153712,"mleko uht 3,2% 0,5l laciate",FULL-FAT MILK,full-fat UHT milk
+163332,czarny ryż pełnoziarnisty 500g riso scotti,RICE,white rice
+166016,ryż długoziarnisty 1kg ben's,RICE,long-grain rice
+166026,ryż risotto 500g ben's,RICE,long-grain rice
+166039,ryż pełnoziarnisty 500g ben's,RICE,white rice
+166097,ryż basmatti 500g ben's,RICE,long-grain rice
+166120,ryż jaśminowy 500g ben's,RICE,long-grain rice
+166138,ryż długoziarnisty 500g ben's,RICE,long-grain rice
+16635,ryż naturalny brązowy 4x100g cenos,RICE,brown rice
+172359,mleko uht 2% 1l mu!,LOW-FAT MILK,low-fat UHT milk
+172360,"mleko uht 3,2% 1l mu!",FULL-FAT MILK,full-fat UHT milk
+174239,"mleko uht barista 3,2% 1l mlekovita",FULL-FAT MILK,full-fat UHT milk
+174245,mleko uht barista 2% 1l mlekovita,LOW-FAT MILK,low-fat UHT milk
+175613,ryż biały 4x100g kupiec,RICE,white rice
+181269,ryż do risotto arborio 500g riso scotti,RICE,long-grain rice
+190376,"mleko uht 3,2% 1l twoj kubek",FULL-FAT MILK,full-fat UHT milk
+190380,mleko uht 2% 1l twoj kubek,LOW-FAT MILK,low-fat UHT milk
+195906,cukier trzcinowy 1kg mp,SUGAR,cane sugar
+204183,cukier brazowy demerara ksc,SUGAR,brown sugar
+204187,cukier brazowy kostka ksc,SUGAR,brown sugar
+204194,cukier brazowy doypack ksc,SUGAR,brown sugar
+21441,cukier biały 1kg diamant,SUGAR,white sugar
+221373,mleko świeże 2% mikrofiltrowan 1l mp,LOW-FAT MILK,low-fat pasteurized milk
+221375,"mleko świeże 3,2% mikrofiltrow 1l mp",FULL-FAT MILK,full-fat pasteurized milk
+2291,ryż jaśminowy 4x100g mp,RICE,long-grain rice
+230965,ryż basmati 4x100g kupiec,RICE,long-grain rice
+246359,ryż biały 4x100g pp,RICE,white rice
+255165,cukier biały 2kg diamant,SUGAR,white sugar
+267497,ryż naturalny brązowy 4x100g sonko,RICE,brown rice
+267498,ryż basmati 4x100g sonko,RICE,long-grain rice
+283332,ryż naturalny brązowy 4x100g kupiec,RICE,brown rice
+283336,ryż jaśminowy 4x100g kupiec,RICE,long-grain rice
+286342,cukier trzcin. dark muscovado 500g diamant,SUGAR,cane sugar
+286349,cukier trzcinowy dry drydemer. diamant,SUGAR,cane sugar
+30945,ryż do risotto saszetki 3x100g kupiec,RICE,long-grain rice
+30947,ryż basmati saszetki 3x100g kupiec,RICE,long-grain rice
+35529,ryz natural zero waste,RICE,white rice
+35530,ryz parabol zero waste,RICE,parboiled rice
+35534,ryz basmant zero waste,RICE,long-grain rice
+35538,ryz jasmino zero waste,RICE,long-grain rice
+357709,ryż biały 8x100g cenos,RICE,white rice
+357710,ryż parboiled 8x100g cenos,RICE,parboiled rice
+358963,"mleczko uht 3,5% 0,2l laciate",FULL-FAT MILK,full-fat UHT milk
+360517,cukier trzcinowy 400g mp,SUGAR,cane sugar
+366272,"promo mlecz.uht łac.3,5% 0.2lx12szt",FULL-FAT MILK,full-fat UHT milk
+380282,)ryż do paella parboiled 1kg arroz cebolla,RICE,parboiled rice
+380285,)ryż do paella długoziarnisty 1kg arroz cebolla,RICE,long-grain rice
+384187,ryż biały długoziarnisty 4x100g mp,RICE,long-grain rice
+384190,ryż brązowy 4x100g mp,RICE,brown rice
+408849,"mleko uht laciate 3,2%1lx12",FULL-FAT MILK,full-fat UHT milk
+41468,ryż halina 500g halina,RICE,white rice
+41594,mleko swieze 2% pet 1l laciate,LOW-FAT MILK,low-fat pasteurized milk
+41595,"mleko swieze 3,2% pet 1l laciate",FULL-FAT MILK,full-fat pasteurized milk
+41726,"mleko uht 3,2% 1l zambrowskie",FULL-FAT MILK,full-fat UHT milk
+418833,ryż biały długoziarnisty 500g mp,RICE,long-grain rice
+426864,"mleko polskie pet 3,2% 1l mlekovita",FULL-FAT MILK,full-fat pasteurized milk
+426873,mleko polskie pet 2% 1l mlekovita,LOW-FAT MILK,low-fat pasteurized milk
+42852,mleko uht 1.5% 1l zambrowskie,LOW-FAT MILK,low-fat UHT milk
+42866,mleko świeże 2% 1l mazurski smak,LOW-FAT MILK,low-fat pasteurized milk
+42867,"mleko świeże 3,2% 1l mazurski smak",FULL-FAT MILK,full-fat pasteurized milk
+442448,"mleko świeże pet 3,2% 1l białe",FULL-FAT MILK,full-fat pasteurized milk
+442449,mleko świeże pet 2% 1l białe,LOW-FAT MILK,low-fat pasteurized milk
+444991,ryż jaśminowy 4x100g cenos,RICE,long-grain rice
+444992,ryż basmati 4x100g cenos,RICE,long-grain rice
+447621,ryż basmati 4x100g mp,RICE,long-grain rice
+447624,ryż basmati 500g mp,RICE,long-grain rice
+447627,ryż parboiled 4x100g mp,RICE,parboiled rice
+447630,ryż parboiled 500g mp,RICE,parboiled rice
+467267,ryż risotto 1kg gallo,RICE,long-grain rice
+473691,ryż biały 1kg pp,RICE,white rice
+49279,ryż parboiled 4x100g sonko,RICE,parboiled rice
+49409,cukier trzcinowy drobny 400g mp,SUGAR,cane sugar
+49710,mleko świeże 2% 1l mp,LOW-FAT MILK,low-fat pasteurized milk
+49711,"mleko świeże 3,2% 1l mp",FULL-FAT MILK,full-fat pasteurized milk
+50748,"mleko wiejskie 3,2% rolmecz 1l lokal",FULL-FAT MILK,full-fat pasteurized milk
+516740,ryż jaśminowy 1kg gourmet,RICE,long-grain rice
+519576,)cukier drobny 750g mp,SUGAR,white sugar
+519577,)cukier trzcinowy 750g mp,SUGAR,cane sugar
+519580,)cukier trzcinowy kostka 1kg mp,SUGAR,cane sugar
+519581,)cukier biały w sasz. 100x5g mp,SUGAR,white sugar
+530744,ryż czarny pełnoziarnisty 500g gallo,RICE,white rice
+548724,cukier trzcinowy sante,SUGAR,cane sugar
+56813,mleko wiejskie 2% rolmlecz 1l lokal,LOW-FAT MILK,low-fat pasteurized milk
+588939,"mleko kozie uht 2,5% 0,5l //agro danmis",LOW-FAT MILK,low-fat UHT milk
+60409,ryż biały 4x100g sonko,RICE,white rice
+626889,ryż czarny jaśminowy 2x100g sonko,RICE,long-grain rice
+626894,ryż okrągły 4x100g sonko,RICE,white rice
+628466,"mleko świeże pet 3,2% 1l rolmlecz",FULL-FAT MILK,full-fat pasteurized milk
+628470,mleko świeże pet 2% 1l rolmlecz,LOW-FAT MILK,low-fat pasteurized milk
+642251,ryz jaśminowy tajski 1kg smart chef,RICE,long-grain rice
+644532,mleko krasnystaw 2% 1l lokal,LOW-FAT MILK,low-fat pasteurized milk
+645792,"mleko uht 3,2% 1l wypasione",FULL-FAT MILK,full-fat UHT milk
+645806,"mleko uht 2,0% 1l wypasione",LOW-FAT MILK,low-fat UHT milk
+659493,"mleko uht d/spien.gost. 3,2%tl 1l lokal",FULL-FAT MILK,full-fat UHT milk
+663823,ryż biały 4x100g britta,RICE,white rice
+663834,ryż parboied 4x100g kupiec,RICE,parboiled rice
+663840,ryż risotto 400g kupiec,RICE,long-grain rice
+684461,ryż biały długi 4x100g cenos,RICE,long-grain rice
+713493,p/z ryż jaśminowy 4x100g cenos,RICE,long-grain rice
+713630,p/z ryż basmati 4x100g cenos,RICE,long-grain rice
+713645,p/z ryż parboiled 4x100g cenos,RICE,parboiled rice
+720443,"mleko uht 1,5% 1l pp",LOW-FAT MILK,low-fat UHT milk
+720445,"mleko uht 3,2% 1l pp",FULL-FAT MILK,full-fat UHT milk
+727081,"mleko uht 3,2% 0,5l wypasione",FULL-FAT MILK,full-fat UHT milk
+727084,"mleko uht 2% 0,5l wypasione",LOW-FAT MILK,low-fat UHT milk
+745408,"mleko uht 3,2% 1l łowicz",FULL-FAT MILK,full-fat UHT milk
+781527,"mleko uht 3,2% 1l mp",FULL-FAT MILK,full-fat UHT milk
+781532,"mleko uht 1,5% 1l mp",LOW-FAT MILK,low-fat UHT milk
+788783,cukier drobny trzczinowy sante,SUGAR,white sugar
+802282,cukier brazowy diamant,SUGAR,brown sugar
+841792,"mleko codzienne 3,8% 1l pewni dobrego",FULL-FAT MILK,full-fat pasteurized milk
+843437,mleko wiejskie 2% 1l piatnica,LOW-FAT MILK,low-fat pasteurized milk
+843438,"mleko wiejskie 3,2% 1l piatnica",FULL-FAT MILK,full-fat pasteurized milk
+881051,cukier trzcinowy drobny diamant,SUGAR,cane sugar
+881054,cukier gruby 1kg diamant,SUGAR,white sugar
+935940,ryż biały 1kg sonko,RICE,white rice
+937895,cukier trzcinowy puder diaman,SUGAR,cane sugar
+951775,ryż brązowy 500kg britta,RICE,brown rice
+971559,ryż basmati 500g 500g lestello,RICE,long-grain rice
+97869,ryż długoziarnisty 1kg halina,RICE,long-grain rice
+993925,cukier trzcinowy diamant,SUGAR,cane sugar
+997331,"mleko uht 0,5% 1l laciate",LOW-FAT MILK,low-fat UHT milk
+997333,mleko uht 2% 1l laciate,LOW-FAT MILK,low-fat UHT milk
+997334,"mleko uht 3,2% 1l laciate",FULL-FAT MILK,full-fat UHT milk

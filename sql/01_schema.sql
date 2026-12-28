@@ -5,17 +5,16 @@ IF SCHEMA_ID('etl') IS NULL EXEC('CREATE SCHEMA etl');
 GO
 IF OBJECT_ID('ref.sku') IS NULL
 CREATE TABLE ref.sku (
-    sku_id   int IDENTITY PRIMARY KEY,
-    sku_code varchar(20) NOT NULL UNIQUE,
-    brand    nvarchar(50) NOT NULL,
-    category nvarchar(50) NOT NULL
+    sku_id      int IDENTITY PRIMARY KEY,
+    sku_code    varchar(20) NOT NULL UNIQUE,
+    description nvarchar(200) NOT NULL,
+    category    nvarchar(50) NOT NULL,
+    subcategory nvarchar(50) NOT NULL
 );
 IF OBJECT_ID('ref.outlet') IS NULL
 CREATE TABLE ref.outlet (
     outlet_id   int IDENTITY PRIMARY KEY,
-    outlet_code varchar(20) NOT NULL UNIQUE,
-    channel     nvarchar(50) NOT NULL,
-    region      nvarchar(50) NOT NULL
+    outlet_code varchar(20) NOT NULL UNIQUE
 );
 IF OBJECT_ID('etl.load_log') IS NULL
 CREATE TABLE etl.load_log (

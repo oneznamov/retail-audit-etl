@@ -2,7 +2,8 @@
 -- Any issue rejects the whole file and leaves the published data as it was.
 CREATE OR ALTER PROCEDURE etl.publish_load
     @load_id int,
-    @tolerance_pct decimal(5,2) = 0.10
+    @tolerance_pct decimal(5,2) = 0.10,
+    @copy_min_rows int = 50  -- smaller files can match another month by chance
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -55,6 +56,22 @@ BEGIN
             VALUES (@load_id, 'control_total',
                     CONCAT('file ', @loaded, ', expected ', @control));
 
+        -- The same figures under a new date: the previous file was sent again.
+        DECLARE @rows int = (SELECT COUNT(*) FROM stg.sales WHERE load_id = @load_id);
+        IF @rows >= @copy_min_rows
+            INSERT etl.load_issue (load_id, rule_name, detail)
+            SELECT @load_id, 'copy_of_period', CONVERT(varchar(10), m.period, 23)
+            FROM mart.sales m
+            JOIN ref.outlet o ON o.outlet_id = m.outlet_id
+            JOIN ref.sku k ON k.sku_id = m.sku_id
+            LEFT JOIN stg.sales s
+              ON s.load_id = @load_id AND s.outlet_code = o.outlet_code AND s.sku_code = k.sku_code
+             AND TRY_CONVERT(decimal(18,3), NULLIF(s.units, '')) = m.units
+             AND TRY_CONVERT(decimal(18,2), NULLIF(s.value, '')) = m.value
+            WHERE m.period <> @period
+            GROUP BY m.period
+            HAVING COUNT(*) = @rows AND COUNT(s.row_no) = @rows;
+
         IF EXISTS (SELECT 1 FROM etl.load_issue WHERE load_id = @load_id)
         BEGIN
             UPDATE etl.load_log
@@ -88,11 +105,12 @@ BEGIN
     END CATCH;
 END;
 GO
-CREATE OR ALTER VIEW mart.v_brand_sales AS
-SELECT s.period, o.channel, o.region, k.category, k.brand,
-       SUM(s.units) AS units, SUM(s.value) AS value
+CREATE OR ALTER VIEW mart.v_category_sales AS
+SELECT s.period, o.outlet_code, k.category, k.subcategory,
+       SUM(s.units) AS units, SUM(s.value) AS value,
+       CAST(SUM(s.value) / NULLIF(SUM(s.units), 0) AS decimal(18,2)) AS avg_price
 FROM mart.sales s
 JOIN ref.outlet o ON o.outlet_id = s.outlet_id
 JOIN ref.sku k ON k.sku_id = s.sku_id
-GROUP BY s.period, o.channel, o.region, k.category, k.brand;
+GROUP BY s.period, o.outlet_code, k.category, k.subcategory;
 GO

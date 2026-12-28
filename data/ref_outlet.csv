@@ -1,13 +1,5 @@
-outlet_code,channel,region
-OUT001,Supermarket,North
-OUT002,Supermarket,South
-OUT003,Supermarket,West
-OUT004,Supermarket,East
-OUT005,Convenience store,North
-OUT006,Convenience store,South
-OUT007,Convenience store,West
-OUT008,Convenience store,East
-OUT009,Petrol station,North
-OUT010,Petrol station,South
-OUT011,Petrol station,West
-OUT012,Petrol station,East
+outlet_code
+01-460
+02-127
+02-183
+02-936

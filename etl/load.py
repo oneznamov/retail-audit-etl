@@ -10,15 +10,15 @@ def read_csv(path):
 def load_reference(conn, data_dir):
     """Adds new codes and updates attributes of the existing ones."""
     with conn.cursor() as cur:
-        for table, key, attrs in (("sku", "sku_code", ("brand", "category")),
-                                  ("outlet", "outlet_code", ("channel", "region"))):
-            a, b = attrs
-            for r in read_csv(Path(data_dir) / f"ref_{table}.csv"):
-                cur.execute(f"UPDATE ref.{table} SET {a}=%s, {b}=%s WHERE {key}=%s",
-                            (r[a], r[b], r[key]))
-                if cur.rowcount == 0:
-                    cur.execute(f"INSERT ref.{table} ({key}, {a}, {b}) VALUES (%s,%s,%s)",
-                                (r[key], r[a], r[b]))
+        for r in read_csv(Path(data_dir) / "ref_sku.csv"):
+            values = (r["description"], r["category"], r["subcategory"], r["sku_code"])
+            cur.execute("UPDATE ref.sku SET description=%s, category=%s, subcategory=%s WHERE sku_code=%s", values)
+            if cur.rowcount == 0:
+                cur.execute("INSERT ref.sku (description, category, subcategory, sku_code) "
+                            "VALUES (%s,%s,%s,%s)", values)
+        for r in read_csv(Path(data_dir) / "ref_outlet.csv"):
+            cur.execute("INSERT ref.outlet (outlet_code) SELECT %s WHERE NOT EXISTS "
+                        "(SELECT 1 FROM ref.outlet WHERE outlet_code=%s)", (r["outlet_code"], r["outlet_code"]))
 
 
 def load_rows(conn, period, file_name, control_value, rows):
