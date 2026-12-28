@@ -1,0 +1,33 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Local_test_123
+        ports: ["1433:1433"]
+    env:
+      MSSQL_PASSWORD: Local_test_123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Wait for SQL Server
+        run: |
+          for i in $(seq 1 45); do
+            python -c "from etl.db import connect; connect('master')" 2>/dev/null && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: python -m pytest -q
+      - run: python -m etl.run
